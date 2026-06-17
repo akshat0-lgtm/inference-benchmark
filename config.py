@@ -121,14 +121,14 @@ def get_model_set(key: str) -> ModelSet:
 
 # Optimization-technique notes — keyed by provider key, shared across tabs.
 OPTIMIZATION_NOTES: dict[str, str] = {
-    "groq":            "LPU deterministic dataflow; SRAM-resident; no HBM KV bottleneck — TODO confirm",
-    "groq_llama":      "LPU deterministic dataflow; SRAM-resident — serverless foil for dedicated comparison",
-    "cerebras":        "Wafer-scale (WSE); weights in on-chip SRAM -> very high decode TPS — TODO confirm",
-    "fireworks":       "FireAttention kernels, speculative decoding, quantization — TODO confirm",
-    "simplismart":     "Marketplace serverless; custom compilation/kernels — TODO note what you observe",
-    "simplismart_ded": "Dedicated H100, min=max=1 pod, scale-to-zero on (25s); warm path has no cold start; H100 ~3.35TB/s HBM drives decode TPS",
-    "baseten_ded":     "Dedicated deployment (Truss/Baseten Engine); TODO note GPU + config",
-    "together":        "Together Inference Engine; FlashAttention, custom kernels — TODO confirm",
+    "groq": "LPU architecture — model weights in on-chip SRAM, no HBM bottleneck. Deterministic dataflow gives consistent low TTFT.",
+    "cerebras": "Wafer-Scale Engine (WSE) — entire model on one chip, weights in SRAM, no inter-chip comms. Up to 3,000 TPS on gpt-oss-120b. Trade-off: high throughput but cold-start TTFT on serverless.",
+    "fireworks": "FireAttention custom CUDA kernels optimised for MoE sparse routing. gpt-oss has 128 experts, 4 active per token. Serverless 2.0 for reliability control.",
+    "simplismart": "vLLM on H100 GPUs. gpt-oss-120b uses MXFP4 pre-quantization for memory efficiency. India-hosted (ss-in region) reduces latency from Bangalore.",
+    "simplismart_ded": "Dedicated H100 endpoint, min=max=1 pod, scale-to-zero enabled. vLLM serving with MXFP4 quantized weights. India region (ss-in).",
+    "groq_llama": "LPU architecture — same as gpt-oss tab. Serverless foil for dedicated comparison.",
+    "together": "Together Inference Engine with FlashAttention and custom kernels for MoE models.",
+    "baseten": "Truss-based serving (Baseten Engine). NOTE: deployment failed — stuck in Briton engine startup loop for 3.5hrs.",
 }
 
 DEFAULT_PROMPTS: dict[str, str] = {
